@@ -1,0 +1,44 @@
+name: Build HelloUnified (RootHide)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          brew update
+          brew install ldid dpkg make xz
+
+      - name: Setup RootHide Theos & SDKs
+        run: |
+          git config --global --add safe.directory '*'
+          THEOS_DIR="$HOME/theos"
+          rm -rf "$THEOS_DIR"
+          git clone --recursive --depth 1 https://github.com/roothide/theos.git "$THEOS_DIR"
+          mkdir -p "$THEOS_DIR/sdks"
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/theos-sdks
+          cp -R /tmp/theos-sdks/iPhoneOS*.sdk "$THEOS_DIR/sdks/"
+          rm -rf /tmp/theos-sdks
+          ls -la "$THEOS_DIR/sdks"
+          echo "THEOS=$THEOS_DIR" >> "$GITHUB_ENV"
+
+      - name: Build RootHide deb
+        run: |
+          chmod 0755 layout/DEBIAN/postinst layout/DEBIAN/prerm
+          make clean package FINALPACKAGE=1
+          ls -lh packages/
+
+      - name: Upload deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HelloUnified-roothide-deb
+          path: packages/*.deb
+          if-no-files-found: error

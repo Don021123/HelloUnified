@@ -1,0 +1,9 @@
+Package: com.custom.hellounified
+Name: HelloUnified
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Description: Unified clean-room refresh rate and thermal control tweak for RootHide (iOS 15-17)
+Maintainer: don
+Author: don
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader
